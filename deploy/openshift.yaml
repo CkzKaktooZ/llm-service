@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: List
+items:
+  # --- Service Definition ---
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: llm-service
+      labels:
+        app: llm-service
+    spec:
+      type: ClusterIP
+      ports:
+        - name: http
+          port: 80
+          targetPort: 8080
+          protocol: TCP
+      selector:
+        app: llm-service
+
+  # --- Deployment Definition ---
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: llm-service
+      labels:
+        app: llm-service
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app: llm-service
+      template:
+        metadata:
+          labels:
+            app: llm-service
+        spec:
+          containers:
+            - name: llm-app
+              image: llm-service:latest
+              imagePullPolicy: IfNotPresent
+              ports:
+                - containerPort: 8080
+                  name: http
+              
+              # Environment Variables (Optional but good practice)
+              env:
+                - name: WORKERS
+                  value: "1"
+              
+              # Liveness Probe: "Restart me if I crash"
+              livenessProbe:
+                httpGet:
+                  path: /health
+                  port: 8080
+                initialDelaySeconds: 20
+                periodSeconds: 15
+                failureThreshold: 3
+              
+              # Readiness Probe: "Don't send traffic until I'm ready"
+              readinessProbe:
+                httpGet:
+                  path: /health
+                  port: 8080
+                initialDelaySeconds: 10
+                periodSeconds: 5
+                successThreshold: 1
+              
+              # Resource Quotas
+              resources:
+                requests:
+                  memory: "512Mi"
+                  cpu: "250m"
+                limits:
+                  memory: "2Gi"  # Safe buffer for GPT-2
+                  cpu: "1000m"

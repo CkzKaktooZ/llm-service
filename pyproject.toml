@@ -1,0 +1,28 @@
+[tool.poetry]
+name = "llm-service"
+version = "1.0.0"
+description = "FastAPI service for GPT-2"
+authors = ["Max Leshkov <max.leshkov5@gmail.com>"]
+package-mode = false
+
+[[tool.poetry.source]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+priority = "explicit"
+
+[tool.poetry.dependencies]
+python = "^3.9"
+fastapi = "0.109.2"
+uvicorn = "^0.27.0"
+transformers = "^4.37.0"
+pydantic = "^2.6.0"
+# This ensures we get the lightweight CPU version
+torch = { version = ">=2.0.0", source = "pytorch-cpu" }
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+httpx = "^0.27.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
